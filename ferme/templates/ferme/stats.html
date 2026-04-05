@@ -1,0 +1,80 @@
+{% extends "ferme/base.html" %}
+{% block title %}Statistiques{% endblock %}
+{% block page_title %}📈 Statistiques{% endblock %}
+{% block content %}
+
+<div class="section-header"><h2>🐄 Production laitière par vache</h2></div>
+<div class="table-wrap" style="margin-bottom:1.5rem;">
+  <table>
+    <thead><tr><th>Vache</th><th>Race</th><th>Statut</th><th>Total litres</th><th>Jours de traite</th><th>Moy. / traite</th><th>Total soins</th></tr></thead>
+    <tbody>
+      {% for p in prod_vaches %}
+      <tr>
+        <td><strong>{{ p.vache.nom|default:"Sans nom" }}</strong></td>
+        <td>{{ p.vache.race|default:"—" }}</td>
+        <td>
+          {% if p.vache.statut == "ACTIVE" %}<span class="badge badge-vert">Active</span>
+          {% else %}<span class="badge badge-gris">{{ p.vache.statut }}</span>{% endif %}
+        </td>
+        <td><strong>{{ p.totalLitres|floatformat:1 }} L</strong></td>
+        <td>{{ p.nbJoursTraite }}</td>
+        <td>{{ p.moyLitresParTraite|floatformat:2 }} L</td>
+        <td>{{ p.totalSoins|floatformat:0 }} FCFA</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center;color:#6c757d;padding:2rem;">Aucune donnée.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-header"><h2>🤰 Vêlages à venir</h2></div>
+<div class="table-wrap" style="margin-bottom:1.5rem;">
+  <table>
+    <thead><tr><th>Vache</th><th>N° Tag</th><th>Date saillie</th><th>Vêlage prévu</th><th>Jours restants</th></tr></thead>
+    <tbody>
+      {% for v in velages %}
+      <tr>
+        <td><strong>{{ v.vache.nom|default:"?" }}</strong></td>
+        <td>{{ v.vache.numeroTag|default:"—" }}</td>
+        <td>{{ v.dateSaillie }}</td>
+        <td>{{ v.dateVelagePrev|default:"—" }}</td>
+        <td>
+          {% if v.joursRestants is not None %}
+            {% if v.joursRestants <= 7 %}<span class="badge badge-rouge">{{ v.joursRestants }}j</span>
+            {% elif v.joursRestants <= 30 %}<span class="badge badge-or">{{ v.joursRestants }}j</span>
+            {% else %}<span class="badge badge-gris">{{ v.joursRestants }}j</span>{% endif %}
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align:center;color:#6c757d;padding:2rem;">Aucun vêlage à venir.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-header"><h2>💰 Créances impayées</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;">
+  {% if creances %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th colspan="3">🥚 Œufs impayés</th></tr><tr><th>Contact</th><th>Montant</th><th>Statut</th></tr></thead>
+      <tbody>
+        {% for v in creances.venteOeufs %}<tr><td>{{ v.contact.nom|default:"—" }}</td><td>{{ v.montantTotal }} FCFA</td><td><span class="badge badge-rouge">{{ v.statutPaiement }}</span></td></tr>{% empty %}<tr><td colspan="3" style="text-align:center;color:#6c757d;">Aucune créance œufs.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th colspan="3">🥛 Lait impayé</th></tr><tr><th>Contact</th><th>Montant</th><th>Statut</th></tr></thead>
+      <tbody>
+        {% for v in creances.venteLaits %}<tr><td>{{ v.contact.nom|default:"—" }}</td><td>{{ v.montantTotal }} FCFA</td><td><span class="badge badge-rouge">{{ v.statutPaiement }}</span></td></tr>{% empty %}<tr><td colspan="3" style="text-align:center;color:#6c757d;">Aucune créance lait.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:#6c757d;">Aucune créance impayée.</p>
+  {% endif %}
+</div>
+{% endblock %}

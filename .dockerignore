@@ -1,0 +1,11 @@
+env/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+staticfiles/
+db.sqlite3
+*.log
+backend/
+dataconnect/
+exportedData/

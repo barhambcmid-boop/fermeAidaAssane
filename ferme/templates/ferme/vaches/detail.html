@@ -1,0 +1,117 @@
+{% extends "ferme/base.html" %}
+{% block title %}Vache {{ vache.nom }}{% endblock %}
+{% block page_title %}🐄 {{ vache.nom|default:"Vache" }} — {{ vache.numeroTag|default:"" }}{% endblock %}
+{% block content %}
+
+<a href="{% url 'vaches_list' %}" class="btn btn-secondary btn-sm" style="margin-bottom:1rem;">← Retour</a>
+
+<div class="cards" style="margin-bottom:1.5rem;">
+  <div class="card"><div class="card-value">{{ vache.statut }}</div><div class="card-label">Statut</div></div>
+  <div class="card"><div class="card-value">{{ vache.race|default:"?" }}</div><div class="card-label">Race</div></div>
+  <div class="card"><div class="card-value">{{ traites|length }}</div><div class="card-label">Traites récentes</div></div>
+  <div class="card"><div class="card-value">{{ gestations|length }}</div><div class="card-label">Gestations</div></div>
+  <div class="card"><div class="card-value">{{ soins|length }}</div><div class="card-label">Soins enregistrés</div></div>
+</div>
+
+<!-- Formulaire traite rapide -->
+<div class="form-card" style="margin-bottom:1.5rem;">
+  <h3 style="margin-bottom:1rem;color:var(--vert);">🥛 Enregistrer une traite</h3>
+  <form method="post" action="{% url 'enregistrer_traite' %}">
+    {% csrf_token %}
+    <input type="hidden" name="vacheId" value="{{ vache.id }}">
+    <div class="form-row">
+      <div class="form-group"><label>Date *</label><input type="date" name="dateTraite" required></div>
+      <div class="form-group">
+        <label>Session *</label>
+        <select name="session" required>
+          <option value="MATIN">Matin</option>
+          <option value="SOIR">Soir</option>
+          <option value="UNIQUE_SESSION">Unique</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Litres *</label><input type="number" name="litres" min="0" step="0.1" required></div>
+      <div class="form-group">
+        <label>Qualité</label>
+        <select name="qualite">
+          <option value="NORMALE">Normale</option>
+          <option value="BONNE">Bonne</option>
+          <option value="EXCELLENTE">Excellente</option>
+          <option value="REJETEE">Rejetée</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">💾 Enregistrer</button>
+  </form>
+</div>
+
+<!-- Traites récentes -->
+<div class="section-header"><h2>📋 Traites récentes</h2></div>
+<div class="table-wrap" style="margin-bottom:1.5rem;">
+  <table>
+    <thead><tr><th>Date</th><th>Session</th><th>Litres</th><th>Qualité</th></tr></thead>
+    <tbody>
+      {% for t in traites %}
+      <tr>
+        <td>{{ t.dateTraite }}</td>
+        <td>{{ t.session }}</td>
+        <td><strong>{{ t.litres }} L</strong></td>
+        <td>
+          {% if t.qualite == "EXCELLENTE" %}<span class="badge badge-vert">{{ t.qualite }}</span>
+          {% elif t.qualite == "REJETEE" %}<span class="badge badge-rouge">{{ t.qualite }}</span>
+          {% else %}<span class="badge badge-gris">{{ t.qualite }}</span>{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;color:#6c757d;padding:1.5rem;">Aucune traite.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Gestations -->
+{% if gestations %}
+<div class="section-header"><h2>🤰 Gestations</h2></div>
+<div class="table-wrap" style="margin-bottom:1.5rem;">
+  <table>
+    <thead><tr><th>Date saillie</th><th>Type</th><th>Vêlage prévu</th><th>Résultat</th></tr></thead>
+    <tbody>
+      {% for g in gestations %}
+      <tr>
+        <td>{{ g.dateSaillie }}</td>
+        <td>{{ g.typeSaillie }}</td>
+        <td>{{ g.dateVelagePrev|default:"—" }}</td>
+        <td>
+          {% if g.resultat == "EN_COURS" %}<span class="badge badge-or">En cours</span>
+          {% elif g.resultat == "VEAU_VIVANT" %}<span class="badge badge-vert">Veau vivant</span>
+          {% else %}<span class="badge badge-rouge">{{ g.resultat }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Soins -->
+{% if soins %}
+<div class="section-header"><h2>💉 Soins vétérinaires</h2></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Date</th><th>Type</th><th>Vétérinaire</th><th>Coût</th><th>Prochain RDV</th></tr></thead>
+    <tbody>
+      {% for s in soins %}
+      <tr>
+        <td>{{ s.dateSoin }}</td>
+        <td>{{ s.typeSoin }}</td>
+        <td>{{ s.veterinaire|default:"—" }}</td>
+        <td>{{ s.cout|default:0 }} FCFA</td>
+        <td>{% if s.prochainRdv %}<span class="badge badge-or">{{ s.prochainRdv }}</span>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

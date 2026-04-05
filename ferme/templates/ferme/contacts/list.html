@@ -1,0 +1,32 @@
+{% extends "ferme/base.html" %}
+{% block title %}Contacts{% endblock %}
+{% block page_title %}Contacts{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h2>👥 Tous les contacts ({{ contacts|length }})</h2>
+  <a href="{% url 'contact_create' %}" class="btn btn-primary">＋ Nouveau contact</a>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Nom</th><th>Type</th><th>Téléphone</th><th>Localité</th></tr>
+    </thead>
+    <tbody>
+      {% for c in contacts %}
+      <tr>
+        <td><strong>{{ c.nom }}</strong></td>
+        <td>
+          {% if c.type == "ACHETEUR" %}<span class="badge badge-vert">Acheteur</span>
+          {% elif c.type == "FOURNISSEUR" %}<span class="badge badge-or">Fournisseur</span>
+          {% else %}<span class="badge badge-gris">Les deux</span>{% endif %}
+        </td>
+        <td>{{ c.telephone|default:"—" }}</td>
+        <td>{{ c.localite|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;padding:2rem;color:#6c757d;">Aucun contact enregistré.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Ferme Aida Assane{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --vert:    #2d6a4f;
+      --vert-cl: #40916c;
+      --vert-bg: #d8f3dc;
+      --or:      #e9c46a;
+      --rouge:   #e63946;
+      --gris:    #f8f9fa;
+      --texte:   #212529;
+      --bord:    #dee2e6;
+      --sidebar: 240px;
+    }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--texte); background: var(--gris); display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar); background: var(--vert); color: #fff;
+      display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 1.5rem 1rem; font-size: 1.1rem; font-weight: 700;
+      border-bottom: 1px solid rgba(255,255,255,.2); text-align: center; line-height: 1.4;
+    }
+    .sidebar-logo span { display: block; font-size: .75rem; font-weight: 400; opacity: .8; margin-top: .25rem; }
+    .sidebar nav { flex: 1; padding: .75rem 0; }
+    .nav-section { padding: .5rem 1rem .25rem; font-size: .7rem; text-transform: uppercase;
+      letter-spacing: .08em; opacity: .6; }
+    .sidebar a {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .6rem 1.25rem; color: rgba(255,255,255,.85); text-decoration: none;
+      font-size: .9rem; transition: background .15s;
+    }
+    .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,.15); color: #fff; }
+    .sidebar a .ico { font-size: 1.1rem; width: 1.4rem; text-align: center; }
+
+    /* ── Main ── */
+    .main { margin-left: var(--sidebar); flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--bord);
+      padding: .9rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar h1 { font-size: 1.2rem; font-weight: 600; color: var(--vert); }
+    .content { padding: 1.5rem; flex: 1; }
+
+    /* ── Messages ── */
+    .messages { list-style: none; margin-bottom: 1rem; }
+    .messages li { padding: .75rem 1rem; border-radius: .4rem; margin-bottom: .4rem; font-size: .9rem; }
+    .messages .success { background: var(--vert-bg); color: var(--vert); border: 1px solid #b7e4c7; }
+    .messages .error   { background: #fde8ea; color: var(--rouge); border: 1px solid #f5b8bc; }
+
+    /* ── Cards ── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card {
+      background: #fff; border: 1px solid var(--bord); border-radius: .6rem;
+      padding: 1.25rem; text-align: center;
+    }
+    .card .card-value { font-size: 2rem; font-weight: 700; color: var(--vert-cl); }
+    .card .card-label { font-size: .8rem; color: #6c757d; margin-top: .25rem; }
+    .card.warn .card-value { color: #e76f51; }
+    .card.gold .card-value { color: #e9c46a; }
+
+    /* ── Table ── */
+    .table-wrap { background: #fff; border: 1px solid var(--bord); border-radius: .6rem; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th { background: var(--vert); color: #fff; padding: .7rem 1rem; text-align: left; font-weight: 500; }
+    td { padding: .65rem 1rem; border-bottom: 1px solid var(--bord); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--vert-bg); }
+
+    /* ── Badges ── */
+    .badge { display: inline-block; padding: .2rem .6rem; border-radius: 2rem; font-size: .75rem; font-weight: 600; }
+    .badge-vert  { background: var(--vert-bg); color: var(--vert); }
+    .badge-or    { background: #fef3c7; color: #92400e; }
+    .badge-rouge { background: #fde8ea; color: var(--rouge); }
+    .badge-gris  { background: #e9ecef; color: #495057; }
+
+    /* ── Boutons ── */
+    .btn { display: inline-flex; align-items: center; gap: .4rem;
+      padding: .55rem 1.1rem; border-radius: .4rem; border: none; cursor: pointer;
+      font-size: .875rem; font-weight: 500; text-decoration: none; transition: filter .15s; }
+    .btn:hover { filter: brightness(90%); }
+    .btn-primary { background: var(--vert-cl); color: #fff; }
+    .btn-secondary { background: #e9ecef; color: var(--texte); }
+    .btn-danger { background: var(--rouge); color: #fff; }
+    .btn-sm { padding: .3rem .7rem; font-size: .8rem; }
+
+    /* ── Formulaires ── */
+    .form-card { background: #fff; border: 1px solid var(--bord); border-radius: .6rem; padding: 1.5rem; max-width: 600px; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: .35rem; font-size: .875rem; font-weight: 500; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: .5rem .75rem; border: 1px solid var(--bord); border-radius: .35rem;
+      font-size: .9rem; font-family: inherit; background: #fff;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--vert-cl); box-shadow: 0 0 0 3px rgba(64,145,108,.15);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-actions { margin-top: 1.25rem; display: flex; gap: .75rem; }
+
+    /* ── Section header ── */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .section-header h2 { font-size: 1.1rem; font-weight: 600; }
+
+    /* ── Modal ── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: .6rem; padding: 1.75rem; width: min(520px, 95vw); max-height: 90vh; overflow-y: auto; }
+    .modal h3 { margin-bottom: 1rem; font-size: 1rem; font-weight: 600; color: var(--vert); }
+    .modal-close { float: right; cursor: pointer; font-size: 1.2rem; color: #999; border: none; background: none; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main { margin-left: 0; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    🐓 Ferme Aida Assane
+    <span>Élevage Avicole & Bovin</span>
+  </div>
+  <nav>
+    <div class="nav-section">Général</div>
+    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <span class="ico">📊</span> Tableau de bord
+    </a>
+    <a href="{% url 'contacts_list' %}" class="{% if 'contact' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="ico">👥</span> Contacts
+    </a>
+    <a href="{% url 'stats' %}" class="{% if request.resolver_match.url_name == 'stats' %}active{% endif %}">
+      <span class="ico">📈</span> Statistiques
+    </a>
+
+    <div class="nav-section">Module Poules</div>
+    <a href="{% url 'lots_list' %}" class="{% if 'lot' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="ico">🐔</span> Lots de poules
+    </a>
+    <a href="{% url 'vendre_oeufs' %}">
+      <span class="ico">🥚</span> Vente d'œufs
+    </a>
+
+    <div class="nav-section">Module Bovins</div>
+    <a href="{% url 'vaches_list' %}" class="{% if 'vache' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="ico">🐄</span> Vaches
+    </a>
+    <a href="{% url 'vendre_lait' %}">
+      <span class="ico">🥛</span> Vente de lait
+    </a>
+    <a href="{% url 'gestations' %}" class="{% if request.resolver_match.url_name == 'gestations' %}active{% endif %}">
+      <span class="ico">🤰</span> Gestations
+    </a>
+    <a href="{% url 'soins' %}" class="{% if request.resolver_match.url_name == 'soins' %}active{% endif %}">
+      <span class="ico">💉</span> Soins vétérinaires
+    </a>
+
+    <div class="nav-section">Finance</div>
+    <a href="{% url 'depenses' %}" class="{% if request.resolver_match.url_name == 'depenses' %}active{% endif %}">
+      <span class="ico">💸</span> Dépenses
+    </a>
+
+    {% with user=request.firebase_user %}
+    {% if user.role == "SUPER_ADMIN" %}
+    <div class="nav-section">Administration</div>
+    <a href="{% url 'admin_users' %}" class="{% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+      <span class="ico">👥</span> Utilisateurs
+    </a>
+    {% endif %}
+    {% endwith %}
+  </nav>
+
+  <!-- Utilisateur connecté -->
+  {% with user=request.firebase_user %}
+  {% if user %}
+  <div style="padding:.75rem 1rem;border-top:1px solid rgba(255,255,255,.15);font-size:.8rem;">
+    <div style="opacity:.7;margin-bottom:.25rem;">Connecté en tant que</div>
+    <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ user.nom|default:user.email }}</div>
+    <div style="opacity:.7;margin-top:.1rem;">
+      {% if user.role == "SUPER_ADMIN" %}👑{% elif user.role == "ADMIN" %}🛡️{% elif user.role == "OPERATEUR_POULES" %}🐔{% elif user.role == "OPERATEUR_BOVINS" %}🐄{% else %}👁️{% endif %}
+      {{ user.role }}
+    </div>
+    <a href="{% url 'logout' %}" style="color:rgba(255,255,255,.6);font-size:.75rem;text-decoration:none;margin-top:.4rem;display:block;">⬅ Déconnexion</a>
+  </div>
+  {% endif %}
+  {% endwith %}
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h1>{% block page_title %}Ferme Aida Assane{% endblock %}</h1>
+    <span style="font-size:.8rem;color:#6c757d;">API Go ● Firebase Data Connect</span>
+  </div>
+  <div class="content">
+    {% if messages %}
+    <ul class="messages">
+      {% for msg in messages %}
+      <li class="{{ msg.tags }}">{{ msg }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+</body>
+</html>

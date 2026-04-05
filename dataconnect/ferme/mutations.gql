@@ -1,0 +1,436 @@
+# ============================================================
+#  MUTATIONS – FERME AIDA ASSANE
+# ============================================================
+
+# ── UTILISATEURS ─────────────────────────────────────────────
+
+mutation CreerProfilUtilisateur(
+  $uid: String!
+  $email: String!
+  $nom: String!
+  $role: RoleUtilisateur!
+  $createdBy: String!
+) @auth(level: PUBLIC) {
+  utilisateurProfil_insert(data: {
+    uid: $uid
+    email: $email
+    nom: $nom
+    role: $role
+    actif: true
+    createdBy: $createdBy
+  })
+}
+
+mutation ModifierRoleUtilisateur(
+  $id: UUID!
+  $role: RoleUtilisateur!
+) @auth(level: PUBLIC) {
+  utilisateurProfil_update(id: $id, data: { role: $role })
+}
+
+mutation ToggleActifUtilisateur(
+  $id: UUID!
+  $actif: Boolean!
+) @auth(level: PUBLIC) {
+  utilisateurProfil_update(id: $id, data: { actif: $actif })
+}
+
+# ── CONTACTS ────────────────────────────────────────────────
+
+mutation AjouterContact(
+  $nom: String!
+  $type: TypeContact!
+  $telephone: String
+  $localite: String
+  $notes: String
+) @auth(level: PUBLIC) {
+  contact_insert(data: {
+    nom: $nom
+    type: $type
+    telephone: $telephone
+    localite: $localite
+    notes: $notes
+  })
+}
+
+mutation ModifierContact(
+  $id: UUID!
+  $nom: String
+  $type: TypeContact
+  $telephone: String
+  $localite: String
+) @auth(level: PUBLIC) {
+  contact_update(id: $id, data: {
+    nom: $nom
+    type: $type
+    telephone: $telephone
+    localite: $localite
+  })
+}
+
+# ── LOTS DE POULES ───────────────────────────────────────────
+
+mutation AjouterLot(
+  $nom: String!
+  $type: TypeLot!
+  $nbInitial: Int!
+  $race: String
+  $dateEntree: Date!
+  $coutAcquisition: Float
+  $notes: String
+) @auth(level: PUBLIC) {
+  lot_insert(data: {
+    nom: $nom
+    type: $type
+    nbInitial: $nbInitial
+    nbActuel: $nbInitial
+    race: $race
+    dateEntree: $dateEntree
+    coutAcquisition: $coutAcquisition
+    notes: $notes
+  })
+}
+
+mutation MettreAJourEffectifLot($id: UUID!, $nbActuel: Int!) @auth(level: PUBLIC) {
+  lot_update(id: $id, data: { nbActuel: $nbActuel })
+}
+
+mutation ChangerStatutLot($id: UUID!, $statut: StatutLot!) @auth(level: PUBLIC) {
+  lot_update(id: $id, data: { statut: $statut })
+}
+
+# ── PRODUCTION D'ŒUFS ────────────────────────────────────────
+
+mutation EnregistrerProduction(
+  $lotId: UUID!
+  $dateProd: Date!
+  $nbOeufs: Int!
+  $nbCasses: Int
+  $notes: String
+) @auth(level: PUBLIC) {
+  productionOeuf_insert(data: {
+    lotId: $lotId
+    dateProd: $dateProd
+    nbOeufs: $nbOeufs
+    nbCasses: $nbCasses
+    notes: $notes
+  })
+}
+
+mutation MettreAJourProduction(
+  $id: UUID!
+  $nbOeufs: Int!
+  $nbCasses: Int
+  $notes: String
+) @auth(level: PUBLIC) {
+  productionOeuf_update(id: $id, data: {
+    nbOeufs: $nbOeufs
+    nbCasses: $nbCasses
+    notes: $notes
+  })
+}
+
+# ── VENTES D'ŒUFS ────────────────────────────────────────────
+
+mutation VendreOeufs(
+  $dateVente: Date!
+  $quantite: Int!
+  $prixUnitaire: Float!
+  $montantTotal: Float!
+  $lotId: UUID
+  $contactId: UUID
+  $modePaiement: ModePaiement!
+  $statutPaiement: StatutPaiement!
+  $notes: String
+) @auth(level: PUBLIC) {
+  venteOeuf_insert(data: {
+    dateVente: $dateVente
+    quantite: $quantite
+    prixUnitaire: $prixUnitaire
+    montantTotal: $montantTotal
+    lotId: $lotId
+    contactId: $contactId
+    modePaiement: $modePaiement
+    statutPaiement: $statutPaiement
+    notes: $notes
+  })
+}
+
+mutation MettreAJourStatutVenteOeuf(
+  $id: UUID!
+  $statutPaiement: StatutPaiement!
+) @auth(level: PUBLIC) {
+  venteOeuf_update(id: $id, data: { statutPaiement: $statutPaiement })
+}
+
+# ── VENTES DE POULES ─────────────────────────────────────────
+
+mutation VendrePoules(
+  $dateVente: Date!
+  $quantite: Int!
+  $prixUnitaire: Float!
+  $montantTotal: Float!
+  $motif: MotifVentePoule!
+  $lotId: UUID
+  $contactId: UUID
+  $modePaiement: ModePaiement!
+  $statutPaiement: StatutPaiement!
+) @auth(level: PUBLIC) {
+  ventePoule_insert(data: {
+    dateVente: $dateVente
+    quantite: $quantite
+    prixUnitaire: $prixUnitaire
+    montantTotal: $montantTotal
+    motif: $motif
+    lotId: $lotId
+    contactId: $contactId
+    modePaiement: $modePaiement
+    statutPaiement: $statutPaiement
+  })
+}
+
+# ── MORTALITÉS POULES ────────────────────────────────────────
+
+mutation EnregistrerMortalitePoule(
+  $lotId: UUID!
+  $dateMort: Date!
+  $nbMorts: Int!
+  $cause: CauseMortalitePoule!
+  $description: String
+) @auth(level: PUBLIC) {
+  mortalitePoule_insert(data: {
+    lotId: $lotId
+    dateMort: $dateMort
+    nbMorts: $nbMorts
+    cause: $cause
+    description: $description
+  })
+}
+
+# ── VACHES ──────────────────────────────────────────────────
+
+mutation AjouterVache(
+  $dateEntree: Date!
+  $nom: String
+  $numeroTag: String
+  $race: String
+  $dateNaissance: Date
+  $coutAcquisition: Float
+  $statut: StatutVache!
+  $contactId: UUID
+  $notes: String
+) @auth(level: PUBLIC) {
+  vache_insert(data: {
+    dateEntree: $dateEntree
+    nom: $nom
+    numeroTag: $numeroTag
+    race: $race
+    dateNaissance: $dateNaissance
+    coutAcquisition: $coutAcquisition
+    statut: $statut
+    contactId: $contactId
+    notes: $notes
+  })
+}
+
+mutation ChangerStatutVache($id: UUID!, $statut: StatutVache!) @auth(level: PUBLIC) {
+  vache_update(id: $id, data: { statut: $statut })
+}
+
+# ── TRAITES ─────────────────────────────────────────────────
+
+mutation EnregistrerTraite(
+  $vacheId: UUID!
+  $dateTraite: Date!
+  $session: SessionTraite!
+  $litres: Float!
+  $qualite: QualiteTraite
+  $notes: String
+) @auth(level: PUBLIC) {
+  traite_insert(data: {
+    vacheId: $vacheId
+    dateTraite: $dateTraite
+    session: $session
+    litres: $litres
+    qualite: $qualite
+    notes: $notes
+  })
+}
+
+mutation MettreAJourTraite(
+  $id: UUID!
+  $litres: Float!
+  $qualite: QualiteTraite
+  $notes: String
+) @auth(level: PUBLIC) {
+  traite_update(id: $id, data: {
+    litres: $litres
+    qualite: $qualite
+    notes: $notes
+  })
+}
+
+# ── VENTES DE LAIT ───────────────────────────────────────────
+
+mutation VendreLait(
+  $dateVente: Date!
+  $litres: Float!
+  $prixLitre: Float!
+  $montantTotal: Float!
+  $typeVente: TypeVenteLait!
+  $contactId: UUID
+  $modePaiement: ModePaiement!
+  $statutPaiement: StatutPaiement!
+  $notes: String
+) @auth(level: PUBLIC) {
+  venteLait_insert(data: {
+    dateVente: $dateVente
+    litres: $litres
+    prixLitre: $prixLitre
+    montantTotal: $montantTotal
+    typeVente: $typeVente
+    contactId: $contactId
+    modePaiement: $modePaiement
+    statutPaiement: $statutPaiement
+    notes: $notes
+  })
+}
+
+mutation MettreAJourStatutVenteLait(
+  $id: UUID!
+  $statutPaiement: StatutPaiement!
+) @auth(level: PUBLIC) {
+  venteLait_update(id: $id, data: { statutPaiement: $statutPaiement })
+}
+
+# ── VENTES DE VACHES ─────────────────────────────────────────
+
+mutation VendreVache(
+  $vacheId: UUID!
+  $dateVente: Date!
+  $prixVente: Float!
+  $motif: MotifVenteVache!
+  $contactId: UUID
+  $modePaiement: ModePaiement!
+  $statutPaiement: StatutPaiement!
+  $notes: String
+) @auth(level: PUBLIC) {
+  venteVache_insert(data: {
+    vacheId: $vacheId
+    dateVente: $dateVente
+    prixVente: $prixVente
+    motif: $motif
+    contactId: $contactId
+    modePaiement: $modePaiement
+    statutPaiement: $statutPaiement
+    notes: $notes
+  })
+}
+
+# ── GESTATIONS ───────────────────────────────────────────────
+
+mutation EnregistrerGestation(
+  $vacheId: UUID!
+  $dateSaillie: Date!
+  $typeSaillie: TypeSaillie!
+  $dateVelagePrev: Date
+) @auth(level: PUBLIC) {
+  gestation_insert(data: {
+    vacheId: $vacheId
+    dateSaillie: $dateSaillie
+    typeSaillie: $typeSaillie
+    dateVelagePrev: $dateVelagePrev
+    resultat: EN_COURS
+  })
+}
+
+mutation EnregistrerVelage(
+  $id: UUID!
+  $dateVelageReel: Date!
+  $resultat: ResultatGestation!
+  $sexeVeau: SexeVeau
+  $poidsVeauKg: Float
+  $notes: String
+) @auth(level: PUBLIC) {
+  gestation_update(id: $id, data: {
+    dateVelageReel: $dateVelageReel
+    resultat: $resultat
+    sexeVeau: $sexeVeau
+    poidsVeauKg: $poidsVeauKg
+    notes: $notes
+  })
+}
+
+# ── SOINS VÉTÉRINAIRES ───────────────────────────────────────
+
+mutation AjouterSoinVeterinaire(
+  $vacheId: UUID!
+  $dateSoin: Date!
+  $typeSoin: TypeSoin!
+  $description: String
+  $veterinaire: String
+  $cout: Float
+  $prochainRdv: Date
+  $notes: String
+) @auth(level: PUBLIC) {
+  soinVeterinaire_insert(data: {
+    vacheId: $vacheId
+    dateSoin: $dateSoin
+    typeSoin: $typeSoin
+    description: $description
+    veterinaire: $veterinaire
+    cout: $cout
+    prochainRdv: $prochainRdv
+    notes: $notes
+  })
+}
+
+# ── DÉPENSES ─────────────────────────────────────────────────
+
+mutation AjouterDepense(
+  $dateDepense: Date!
+  $categorieId: UUID!
+  $module: ModuleElevage!
+  $montant: Float!
+  $description: String
+  $lotId: UUID
+  $vacheId: UUID
+  $contactId: UUID
+  $modePaiement: ModePaiement!
+  $statutPaiement: StatutPaiement!
+  $justificatif: String
+  $notes: String
+) @auth(level: PUBLIC) {
+  depense_insert(data: {
+    dateDepense: $dateDepense
+    categorieId: $categorieId
+    module: $module
+    montant: $montant
+    description: $description
+    lotId: $lotId
+    vacheId: $vacheId
+    contactId: $contactId
+    modePaiement: $modePaiement
+    statutPaiement: $statutPaiement
+    justificatif: $justificatif
+    notes: $notes
+  })
+}
+
+mutation SupprimerDepense($id: UUID!) @auth(level: PUBLIC) {
+  depense_delete(id: $id)
+}
+
+# ── CATÉGORIES DE DÉPENSES ───────────────────────────────────
+
+mutation AjouterCategorie(
+  $nom: String!
+  $module: ModuleElevage!
+  $icone: String
+) @auth(level: PUBLIC) {
+  categorieDepense_insert(data: {
+    nom: $nom
+    module: $module
+    icone: $icone
+  })
+}

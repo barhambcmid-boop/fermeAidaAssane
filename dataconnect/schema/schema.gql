@@ -1,0 +1,404 @@
+# ============================================================
+#  SCHÉMA FERME AIDA ASSANE
+#  Élevage Avicole & Bovin Laitier
+# ============================================================
+
+# ── ENUMERATIONS ────────────────────────────────────────────
+
+enum TypeContact {
+  ACHETEUR
+  FOURNISSEUR
+  LES_DEUX
+}
+
+enum ModuleElevage {
+  POULES
+  BOVINS
+  COMMUN
+}
+
+enum TypeLot {
+  PONDEUSE
+  CHAIR
+  MIXTE
+}
+
+enum StatutLot {
+  ACTIF
+  VENDU
+  LIQUIDE
+}
+
+enum ModePaiement {
+  ESPECES
+  MOBILE_MONEY
+  CREDIT
+  AUTRE
+}
+
+enum StatutPaiement {
+  PAYE
+  EN_ATTENTE
+  PARTIEL
+}
+
+enum MotifVentePoule {
+  VENTE_NORMALE
+  REFORME
+  URGENCE
+}
+
+enum CauseMortalitePoule {
+  MALADIE
+  ACCIDENT
+  INCONNU
+  AUTRE
+}
+
+enum StatutVache {
+  ACTIVE
+  TARIE
+  GESTANTE
+  VENDUE
+  MORTE
+}
+
+enum SessionTraite {
+  MATIN
+  SOIR
+  UNIQUE_SESSION
+}
+
+enum QualiteTraite {
+  NORMALE
+  BONNE
+  EXCELLENTE
+  REJETEE
+}
+
+enum TypeVenteLait {
+  LAIT_FRAIS
+  LAIT_CAILLE
+  BEURRE
+  FROMAGE
+  AUTRE
+}
+
+enum MotifVenteVache {
+  REFORME
+  SURPLUS
+  URGENCE
+  VENTE_NORMALE
+}
+
+enum TypeSaillie {
+  NATURELLE
+  INSEMINATION_ARTIFICIELLE
+}
+
+enum ResultatGestation {
+  EN_COURS
+  VEAU_VIVANT
+  MORTINATALITE
+  AVORTEMENT
+}
+
+enum SexeVeau {
+  MALE
+  FEMELLE
+  INCONNU
+}
+
+enum TypeSoin {
+  VACCINATION
+  TRAITEMENT
+  EXAMEN
+  INSEMINATION
+  AUTRE
+}
+
+enum CauseMortaliteBovins {
+  MALADIE
+  ACCIDENT
+  COMPLICATION_VELAGE
+  INCONNU
+  AUTRE
+}
+
+# ── GESTION DES UTILISATEURS ────────────────────────────────
+
+enum RoleUtilisateur {
+  SUPER_ADMIN
+  ADMIN
+  OPERATEUR_POULES
+  OPERATEUR_BOVINS
+  LECTEUR
+}
+
+type UtilisateurProfil @table(name: "utilisateurs_profils") {
+  uid: String! @unique @col(dataType: "varchar(128)")
+  email: String! @unique @col(dataType: "varchar(255)")
+  nom: String! @col(dataType: "varchar(100)")
+  role: RoleUtilisateur! @default(value: LECTEUR)
+  actif: Boolean! @default(value: true)
+  createdBy: String @col(dataType: "varchar(128)")
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 1 : CONTACTS ──────────────────────────────────────
+# Acheteurs et fournisseurs partagés entre les deux modules
+
+type Contact @table(name: "contacts") {
+  nom: String! @col(dataType: "varchar(100)")
+  type: TypeContact! @default(value: ACHETEUR)
+  telephone: String @col(dataType: "varchar(20)")
+  localite: String @col(dataType: "varchar(100)")
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 2 : CATÉGORIES DE DÉPENSES ────────────────────────
+# Commune aux deux modules
+
+type CategorieDepense @table(name: "categories_depenses") {
+  nom: String! @unique @col(dataType: "varchar(80)")
+  module: ModuleElevage! @default(value: COMMUN)
+  icone: String @col(dataType: "varchar(10)")
+}
+
+# ============================================================
+#  MODULE POULES
+# ============================================================
+
+# ── TABLE 3 : LOTS DE POULES ────────────────────────────────
+
+type Lot @table(name: "lots") {
+  nom: String! @col(dataType: "varchar(80)")
+  race: String @col(dataType: "varchar(80)")
+  type: TypeLot!
+  nbInitial: Int!
+  nbActuel: Int!
+  dateEntree: Date!
+  coutAcquisition: Float @default(value: 0)
+  statut: StatutLot! @default(value: ACTIF)
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 4 : PRODUCTION D'ŒUFS (journal quotidien) ─────────
+
+type ProductionOeuf @table(name: "production_oeufs") @unique(fields: ["lot", "dateProd"]) {
+  lot: Lot!
+  dateProd: Date!
+  nbOeufs: Int!
+  nbCasses: Int @default(value: 0)
+  notes: String
+}
+
+# ── TABLE 5 : VENTES D'ŒUFS ─────────────────────────────────
+# montantTotal = quantite * prixUnitaire (calculé côté application)
+
+type VenteOeuf @table(name: "ventes_oeufs") {
+  dateVente: Date!
+  lot: Lot
+  contact: Contact
+  quantite: Int!
+  prixUnitaire: Float!
+  montantTotal: Float!
+  modePaiement: ModePaiement! @default(value: ESPECES)
+  statutPaiement: StatutPaiement! @default(value: PAYE)
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 6 : VENTES DE POULES ──────────────────────────────
+# montantTotal = quantite * prixUnitaire (calculé côté application)
+
+type VentePoule @table(name: "ventes_poules") {
+  dateVente: Date!
+  lot: Lot
+  contact: Contact
+  quantite: Int!
+  prixUnitaire: Float!
+  montantTotal: Float!
+  motif: MotifVentePoule! @default(value: VENTE_NORMALE)
+  modePaiement: ModePaiement! @default(value: ESPECES)
+  statutPaiement: StatutPaiement! @default(value: PAYE)
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 7 : MORTALITÉS POULES ─────────────────────────────
+
+type MortalitePoule @table(name: "mortalites_poules") {
+  lot: Lot!
+  dateMort: Date!
+  nbMorts: Int! @default(value: 1)
+  cause: CauseMortalitePoule! @default(value: INCONNU)
+  description: String @col(dataType: "varchar(255)")
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ============================================================
+#  MODULE VACHES LAITIÈRES
+# ============================================================
+
+# ── TABLE 8 : VACHES (fiche individuelle) ───────────────────
+
+type Vache @table(name: "vaches") {
+  nom: String @col(dataType: "varchar(60)")
+  numeroTag: String @unique @col(dataType: "varchar(30)")
+  race: String @col(dataType: "varchar(80)")
+  dateNaissance: Date
+  dateEntree: Date!
+  coutAcquisition: Float @default(value: 0)
+  statut: StatutVache! @default(value: ACTIVE)
+  contact: Contact          # Vendeur / source d'achat
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 9 : TRAITES (journal quotidien) ───────────────────
+
+type Traite @table(name: "traites") @unique(fields: ["vache", "dateTraite", "session"]) {
+  vache: Vache!
+  dateTraite: Date!
+  session: SessionTraite! @default(value: MATIN)
+  litres: Float!
+  qualite: QualiteTraite! @default(value: NORMALE)
+  notes: String
+}
+
+# ── TABLE 10 : VENTES DE LAIT ───────────────────────────────
+# montantTotal = litres * prixLitre (calculé côté application)
+
+type VenteLait @table(name: "ventes_lait") {
+  dateVente: Date!
+  contact: Contact
+  litres: Float!
+  prixLitre: Float!
+  montantTotal: Float!
+  typeVente: TypeVenteLait! @default(value: LAIT_FRAIS)
+  modePaiement: ModePaiement! @default(value: ESPECES)
+  statutPaiement: StatutPaiement! @default(value: PAYE)
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 11 : VENTES DE VACHES (réforme, surplus) ──────────
+
+type VenteVache @table(name: "ventes_vaches") {
+  vache: Vache!
+  contact: Contact
+  dateVente: Date!
+  prixVente: Float!
+  motif: MotifVenteVache! @default(value: VENTE_NORMALE)
+  modePaiement: ModePaiement! @default(value: ESPECES)
+  statutPaiement: StatutPaiement! @default(value: PAYE)
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 12 : GESTATIONS & VÊLAGES ─────────────────────────
+
+type Gestation @table(name: "gestations") {
+  vache: Vache!
+  dateSaillie: Date!
+  typeSaillie: TypeSaillie! @default(value: NATURELLE)
+  dateVelagePrev: Date
+  dateVelageReel: Date
+  resultat: ResultatGestation! @default(value: EN_COURS)
+  sexeVeau: SexeVeau @default(value: INCONNU)
+  poidsVeauKg: Float
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 13 : SOINS VÉTÉRINAIRES BOVINS ────────────────────
+
+type SoinVeterinaire @table(name: "soins_veterinaires") {
+  vache: Vache!
+  dateSoin: Date!
+  typeSoin: TypeSoin!
+  description: String @col(dataType: "varchar(255)")
+  veterinaire: String @col(dataType: "varchar(100)")
+  cout: Float @default(value: 0)
+  prochainRdv: Date
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 14 : MORTALITÉS BOVINS ────────────────────────────
+
+type MortaliteBovins @table(name: "mortalites_bovins") {
+  vache: Vache!
+  dateMort: Date!
+  cause: CauseMortaliteBovins! @default(value: INCONNU)
+  description: String @col(dataType: "varchar(255)")
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── TABLE 15 : DÉPENSES ─────────────────────────────────────
+# Commune aux deux modules
+
+type Depense @table(name: "depenses") {
+  dateDepense: Date!
+  categorie: CategorieDepense!
+  module: ModuleElevage! @default(value: COMMUN)
+  lot: Lot                  # Lot de poules concerné (optionnel)
+  vache: Vache              # Vache concernée (optionnel)
+  contact: Contact          # Fournisseur (optionnel)
+  montant: Float!
+  description: String @col(dataType: "varchar(255)")
+  modePaiement: ModePaiement! @default(value: ESPECES)
+  statutPaiement: StatutPaiement! @default(value: PAYE)
+  justificatif: String @col(dataType: "varchar(255)")
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# ── VUES ─────────────────────────────────────────────────────
+
+# Vue : production laitière totale par vache
+type VueProductionVache @view(sql: """
+  SELECT
+    v.id AS vache_id,
+    COALESCE(SUM(t.litres), 0) AS total_litres,
+    COUNT(DISTINCT t.date_traite) AS nb_jours_traite,
+    COALESCE(AVG(t.litres), 0) AS moy_litres_par_traite,
+    COALESCE(SUM(sv.cout), 0) AS total_soins,
+    v.cout_acquisition
+  FROM vaches v
+  LEFT JOIN traites t ON t.vache_id = v.id
+  LEFT JOIN soins_veterinaires sv ON sv.vache_id = v.id
+  GROUP BY v.id, v.cout_acquisition
+""") {
+  vache: Vache @unique
+  totalLitres: Float
+  nbJoursTraite: Int
+  moyLitresParTraite: Float
+  totalSoins: Float
+  coutAcquisition: Float
+}
+
+# Vue : gestations en cours avec vêlages à venir
+type VueGestationEnCours @view(sql: """
+  SELECT
+    g.id,
+    g.vache_id,
+    g.date_saillie,
+    g.type_saillie,
+    g.date_velage_prev,
+    CAST(g.date_velage_prev - CURRENT_DATE AS INTEGER) AS jours_restants,
+    g.resultat
+  FROM gestations g
+  WHERE g.resultat = 'EN_COURS'
+""") {
+  id: UUID
+  vache: Vache
+  dateSaillie: Date
+  typeSaillie: TypeSaillie
+  dateVelagePrev: Date
+  joursRestants: Int
+  resultat: ResultatGestation
+}

@@ -1,0 +1,4 @@
+*.exe
+*.log
+cmd/
+ferme-assane-aida-firebase-adminsdk-*.json

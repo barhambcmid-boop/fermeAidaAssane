@@ -1,0 +1,42 @@
+{% extends "ferme/base.html" %}
+{% block title %}{{ action }} un contact{% endblock %}
+{% block page_title %}{{ action }} un contact{% endblock %}
+{% block content %}
+<div class="form-card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nom *</label>
+        <input type="text" name="nom" required>
+      </div>
+      <div class="form-group">
+        <label>Type *</label>
+        <select name="type" required>
+          <option value="ACHETEUR">Acheteur</option>
+          <option value="FOURNISSEUR">Fournisseur</option>
+          <option value="LES_DEUX">Les deux</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Téléphone</label>
+        <input type="text" name="telephone">
+      </div>
+      <div class="form-group">
+        <label>Localité</label>
+        <input type="text" name="localite">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea name="notes" rows="3"></textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+      <a href="{% url 'contacts_list' %}" class="btn btn-secondary">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

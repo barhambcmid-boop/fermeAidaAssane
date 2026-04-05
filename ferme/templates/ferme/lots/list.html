@@ -1,0 +1,36 @@
+{% extends "ferme/base.html" %}
+{% block title %}Lots de poules{% endblock %}
+{% block page_title %}Lots de poules{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h2>🐔 Tous les lots ({{ lots|length }})</h2>
+  <a href="{% url 'lot_create' %}" class="btn btn-primary">＋ Nouveau lot</a>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Nom</th><th>Type</th><th>Race</th><th>Effectif initial</th><th>Effectif actuel</th><th>Date entrée</th><th>Statut</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for lot in lots %}
+      <tr>
+        <td><a href="{% url 'lot_detail' lot.id %}" style="color:var(--vert-cl);font-weight:600;">{{ lot.nom }}</a></td>
+        <td>{{ lot.type }}</td>
+        <td>{{ lot.race|default:"—" }}</td>
+        <td>{{ lot.nbInitial }}</td>
+        <td><strong>{{ lot.nbActuel }}</strong></td>
+        <td>{{ lot.dateEntree }}</td>
+        <td>
+          {% if lot.statut == "ACTIF" %}<span class="badge badge-vert">Actif</span>
+          {% elif lot.statut == "VENDU" %}<span class="badge badge-or">Vendu</span>
+          {% else %}<span class="badge badge-rouge">Liquidé</span>{% endif %}
+        </td>
+        <td><a href="{% url 'lot_detail' lot.id %}" class="btn btn-secondary btn-sm">👁 Détail</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;padding:2rem;color:#6c757d;">Aucun lot enregistré.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

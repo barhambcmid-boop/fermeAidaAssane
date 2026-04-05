@@ -1,0 +1,259 @@
+# ============================================================
+#  QUERIES – FERME AIDA ASSANE
+# ============================================================
+
+# ── UTILISATEURS ─────────────────────────────────────────────
+
+query ListUtilisateurs @auth(level: PUBLIC) {
+  utilisateurProfils(orderBy: [{ nom: ASC }]) {
+    id uid email nom role actif createdAt createdBy
+  }
+}
+
+query GetUtilisateurByUid($uid: String!) @auth(level: PUBLIC) {
+  utilisateurProfils(where: { uid: { eq: $uid } }, limit: 1) {
+    id uid email nom role actif
+  }
+}
+
+# ── CONTACTS ────────────────────────────────────────────────
+
+query ListContacts @auth(level: PUBLIC) {
+  contacts(orderBy: [{ nom: ASC }]) {
+    id nom type telephone localite
+  }
+}
+
+query ListAcheteurs @auth(level: PUBLIC) {
+  contacts(
+    where: { type: { in: [ACHETEUR, LES_DEUX] } }
+    orderBy: [{ nom: ASC }]
+  ) {
+    id nom telephone localite
+  }
+}
+
+query ListFournisseurs @auth(level: PUBLIC) {
+  contacts(
+    where: { type: { in: [FOURNISSEUR, LES_DEUX] } }
+    orderBy: [{ nom: ASC }]
+  ) {
+    id nom telephone localite
+  }
+}
+
+# ── LOTS DE POULES ───────────────────────────────────────────
+
+query ListLots @auth(level: PUBLIC) {
+  lots(orderBy: [{ dateEntree: DESC }]) {
+    id nom race type nbInitial nbActuel statut dateEntree coutAcquisition
+  }
+}
+
+query ListLotsActifs @auth(level: PUBLIC) {
+  lots(
+    where: { statut: { eq: ACTIF } }
+    orderBy: [{ dateEntree: DESC }]
+  ) {
+    id nom race type nbActuel dateEntree
+  }
+}
+
+query GetLotDetail($id: UUID!) @auth(level: PUBLIC) {
+  lot(id: $id) {
+    id nom race type nbInitial nbActuel statut dateEntree coutAcquisition notes
+    productionOeufs_on_lot(orderBy: [{ dateProd: DESC }], limit: 30) {
+      id dateProd nbOeufs nbCasses
+    }
+    venteOeufs_on_lot(orderBy: [{ dateVente: DESC }]) {
+      id dateVente quantite prixUnitaire montantTotal statutPaiement
+    }
+    ventePoules_on_lot(orderBy: [{ dateVente: DESC }]) {
+      id dateVente quantite prixUnitaire montantTotal motif
+    }
+    mortalitePoules_on_lot(orderBy: [{ dateMort: DESC }]) {
+      id dateMort nbMorts cause description
+    }
+  }
+}
+
+# ── PRODUCTION D'ŒUFS ────────────────────────────────────────
+
+query ProductionOeufsParLot($lotId: UUID!) @auth(level: PUBLIC) {
+  productionOeufs(
+    where: { lotId: { eq: $lotId } }
+    orderBy: [{ dateProd: DESC }]
+  ) {
+    id dateProd nbOeufs nbCasses notes
+  }
+}
+
+query ProductionOeufsPeriode($debut: Date!, $fin: Date!) @auth(level: PUBLIC) {
+  productionOeufs(
+    where: {
+      _and: [{ dateProd: { ge: $debut } }, { dateProd: { le: $fin } }]
+    }
+    orderBy: [{ dateProd: DESC }]
+  ) {
+    id dateProd nbOeufs nbCasses
+    lot { id nom }
+  }
+}
+
+# ── VENTES ──────────────────────────────────────────────────
+
+query VentesOeufs($debut: Date, $fin: Date) @auth(level: PUBLIC) {
+  venteOeufs(
+    where: {
+      _and: [
+        { dateVente: { ge: $debut } }
+        { dateVente: { le: $fin } }
+      ]
+    }
+    orderBy: [{ dateVente: DESC }]
+  ) {
+    id dateVente quantite prixUnitaire montantTotal modePaiement statutPaiement
+    lot { id nom }
+    contact { id nom }
+  }
+}
+
+query CreancesImpayees @auth(level: PUBLIC) {
+  venteOeufs(where: { statutPaiement: { ne: PAYE } }) {
+    id dateVente montantTotal statutPaiement
+    contact { nom }
+  }
+  ventePoules(where: { statutPaiement: { ne: PAYE } }) {
+    id dateVente montantTotal statutPaiement
+    contact { nom }
+  }
+  venteLaits(where: { statutPaiement: { ne: PAYE } }) {
+    id dateVente montantTotal statutPaiement
+    contact { nom }
+  }
+  venteVaches(where: { statutPaiement: { ne: PAYE } }) {
+    id dateVente prixVente statutPaiement
+    contact { nom }
+  }
+}
+
+# ── VACHES ──────────────────────────────────────────────────
+
+query ListVaches @auth(level: PUBLIC) {
+  vaches(orderBy: [{ nom: ASC }]) {
+    id nom numeroTag race statut dateEntree coutAcquisition
+  }
+}
+
+query ListVachesActives @auth(level: PUBLIC) {
+  vaches(
+    where: { statut: { in: [ACTIVE, GESTANTE] } }
+    orderBy: [{ nom: ASC }]
+  ) {
+    id nom numeroTag race statut
+  }
+}
+
+query GetVacheDetail($id: UUID!) @auth(level: PUBLIC) {
+  vache(id: $id) {
+    id nom numeroTag race dateNaissance dateEntree statut coutAcquisition notes
+    contact { nom telephone }
+    traites_on_vache(orderBy: [{ dateTraite: DESC }], limit: 30) {
+      id dateTraite session litres qualite
+    }
+    gestations_on_vache(orderBy: [{ dateSaillie: DESC }]) {
+      id dateSaillie typeSaillie dateVelagePrev dateVelageReel resultat sexeVeau
+    }
+    soinVeterinaires_on_vache(orderBy: [{ dateSoin: DESC }]) {
+      id dateSoin typeSoin description veterinaire cout prochainRdv
+    }
+  }
+}
+
+# ── TRAITES ─────────────────────────────────────────────────
+
+query TraitesPeriode($debut: Date!, $fin: Date!) @auth(level: PUBLIC) {
+  traites(
+    where: {
+      _and: [{ dateTraite: { ge: $debut } }, { dateTraite: { le: $fin } }]
+    }
+    orderBy: [{ dateTraite: DESC }, { session: ASC }]
+  ) {
+    id dateTraite session litres qualite
+    vache { id nom }
+  }
+}
+
+# ── GESTATIONS ───────────────────────────────────────────────
+
+query GestationsEnCours @auth(level: PUBLIC) {
+  gestations(
+    where: { resultat: { eq: EN_COURS } }
+    orderBy: [{ dateVelagePrev: ASC }]
+  ) {
+    id dateSaillie typeSaillie dateVelagePrev resultat
+    vache { id nom numeroTag }
+  }
+}
+
+# ── SOINS VÉTÉRINAIRES ───────────────────────────────────────
+
+query SoinsAVenir @auth(level: PUBLIC) {
+  soinVeterinaires(
+    where: { prochainRdv: { isNull: false } }
+    orderBy: [{ prochainRdv: ASC }]
+  ) {
+    id dateSoin typeSoin description prochainRdv
+    vache { id nom }
+  }
+}
+
+# ── DÉPENSES ─────────────────────────────────────────────────
+
+query DepensesParModule($module: ModuleElevage!) @auth(level: PUBLIC) {
+  depenses(
+    where: { module: { eq: $module } }
+    orderBy: [{ dateDepense: DESC }]
+  ) {
+    id dateDepense montant description modePaiement statutPaiement
+    categorie { nom icone }
+    lot { nom }
+    vache { nom }
+    contact { nom }
+  }
+}
+
+query DepensesPeriode($debut: Date!, $fin: Date!) @auth(level: PUBLIC) {
+  depenses(
+    where: {
+      _and: [{ dateDepense: { ge: $debut } }, { dateDepense: { le: $fin } }]
+    }
+    orderBy: [{ dateDepense: DESC }]
+  ) {
+    id dateDepense module montant description
+    categorie { nom module icone }
+  }
+}
+
+# ── VUES ─────────────────────────────────────────────────────
+
+query ProductionParVache @auth(level: PUBLIC) {
+  vueProductionVaches {
+    vache { id nom numeroTag race statut }
+    totalLitres
+    nbJoursTraite
+    moyLitresParTraite
+    totalSoins
+    coutAcquisition
+  }
+}
+
+query VelagesAVenir @auth(level: PUBLIC) {
+  vueGestationEnCourss {
+    vache { id nom numeroTag }
+    dateSaillie
+    typeSaillie
+    dateVelagePrev
+    joursRestants
+  }
+}

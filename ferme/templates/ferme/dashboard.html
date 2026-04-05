@@ -1,0 +1,64 @@
+{% extends "ferme/base.html" %}
+{% block title %}Tableau de bord — Ferme Aida Assane{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="cards">
+  <div class="card">
+    <div class="card-value">{{ nb_lots }}</div>
+    <div class="card-label">🐔 Lots actifs</div>
+  </div>
+  <div class="card">
+    <div class="card-value">{{ nb_vaches }}</div>
+    <div class="card-label">🐄 Vaches actives</div>
+  </div>
+  <div class="card">
+    <div class="card-value">{{ nb_gestations }}</div>
+    <div class="card-label">🤰 Gestations en cours</div>
+  </div>
+  <div class="card warn">
+    <div class="card-value">{{ nb_soins }}</div>
+    <div class="card-label">💉 Soins à venir</div>
+  </div>
+  <div class="card gold">
+    <div class="card-value">{{ total_creances|floatformat:0 }}</div>
+    <div class="card-label">💰 Créances (FCFA)</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+  <div>
+    <div class="section-header">
+      <h2>🐔 Accès rapide — Poules</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.5rem;">
+      <a href="{% url 'lots_list' %}" class="btn btn-primary">📋 Voir tous les lots</a>
+      <a href="{% url 'lot_create' %}" class="btn btn-secondary">＋ Nouveau lot</a>
+      <a href="{% url 'vendre_oeufs' %}" class="btn btn-secondary">🥚 Vendre des œufs</a>
+    </div>
+  </div>
+  <div>
+    <div class="section-header">
+      <h2>🐄 Accès rapide — Bovins</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.5rem;">
+      <a href="{% url 'vaches_list' %}" class="btn btn-primary">📋 Voir toutes les vaches</a>
+      <a href="{% url 'vache_create' %}" class="btn btn-secondary">＋ Nouvelle vache</a>
+      <a href="{% url 'vendre_lait' %}" class="btn btn-secondary">🥛 Vendre du lait</a>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:1.5rem;">
+  <div class="section-header">
+    <h2>🔗 Liens rapides</h2>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
+    <a href="{% url 'gestations' %}" class="btn btn-secondary btn-sm">🤰 Gestations</a>
+    <a href="{% url 'soins' %}" class="btn btn-secondary btn-sm">💉 Soins vétérinaires</a>
+    <a href="{% url 'depenses' %}" class="btn btn-secondary btn-sm">💸 Dépenses</a>
+    <a href="{% url 'contacts_list' %}" class="btn btn-secondary btn-sm">👥 Contacts</a>
+    <a href="{% url 'stats' %}" class="btn btn-secondary btn-sm">📈 Statistiques</a>
+  </div>
+</div>
+{% endblock %}

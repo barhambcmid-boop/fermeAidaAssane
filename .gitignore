@@ -1,0 +1,44 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+staticfiles/
+db.sqlite3
+*.log
+
+# Environnement virtuel
+env/
+venv/
+Include/
+Lib/
+Scripts/
+pyvenv.cfg
+
+# Go
+backend/*.exe
+backend/ferme-api
+
+# Firebase — clés privées (NE JAMAIS COMMITTER)
+backend/ferme-assane-aida-firebase-adminsdk-*.json
+*.json.key
+
+# Firebase local
+dataconnect/.dataconnect/
+dataconnect-debug.log
+firebase-debug.log
+pglite-debug.log
+.firebase/
+
+# Données exportées
+exportedData/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+skills-lock.json

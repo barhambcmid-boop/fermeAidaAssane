@@ -1,0 +1,50 @@
+{% extends "ferme/base.html" %}
+{% block title %}Gestations{% endblock %}
+{% block page_title %}🤰 Gestations en cours{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+  <div>
+    <div class="section-header"><h2>Gestations actives ({{ gestations|length }})</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Vache</th><th>Date saillie</th><th>Type</th><th>Vêlage prévu</th></tr></thead>
+        <tbody>
+          {% for g in gestations %}
+          <tr>
+            <td><strong>{{ g.vache.nom|default:"?" }}</strong></td>
+            <td>{{ g.dateSaillie }}</td>
+            <td>{{ g.typeSaillie }}</td>
+            <td>{% if g.dateVelagePrev %}<span class="badge badge-or">{{ g.dateVelagePrev }}</span>{% else %}—{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;color:#6c757d;padding:1.5rem;">Aucune gestation en cours.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h3 style="margin-bottom:1rem;color:var(--vert);">＋ Enregistrer une gestation</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Vache *</label>
+        <select name="vacheId" required>
+          <option value="">— Choisir —</option>
+          {% for v in vaches %}<option value="{{ v.id }}">{{ v.nom|default:"Sans nom" }} ({{ v.numeroTag|default:"" }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Date de saillie *</label><input type="date" name="dateSaillie" required></div>
+      <div class="form-group">
+        <label>Type de saillie *</label>
+        <select name="typeSaillie" required>
+          {% for t in types_saillie %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Vêlage prévu</label><input type="date" name="dateVelagePrev"></div>
+      <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

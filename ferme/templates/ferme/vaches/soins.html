@@ -1,0 +1,57 @@
+{% extends "ferme/base.html" %}
+{% block title %}Soins vétérinaires{% endblock %}
+{% block page_title %}💉 Soins vétérinaires{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+  <div>
+    <div class="section-header"><h2>Soins à venir ({{ soins|length }})</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Vache</th><th>Type</th><th>Prochain RDV</th><th>Coût</th></tr></thead>
+        <tbody>
+          {% for s in soins %}
+          <tr>
+            <td><strong>{{ s.vache.nom|default:"?" }}</strong></td>
+            <td>{{ s.typeSoin }}</td>
+            <td>{% if s.prochainRdv %}<span class="badge badge-or">{{ s.prochainRdv }}</span>{% else %}—{% endif %}</td>
+            <td>{{ s.cout|default:0 }} FCFA</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;color:#6c757d;padding:1.5rem;">Aucun soin à venir.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h3 style="margin-bottom:1rem;color:var(--vert);">＋ Ajouter un soin</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Vache *</label>
+        <select name="vacheId" required>
+          <option value="">— Choisir —</option>
+          {% for v in vaches %}<option value="{{ v.id }}">{{ v.nom|default:"Sans nom" }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date du soin *</label><input type="date" name="dateSoin" required></div>
+        <div class="form-group">
+          <label>Type *</label>
+          <select name="typeSoin" required>
+            {% for t in types_soin %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Vétérinaire</label><input type="text" name="veterinaire"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Coût (FCFA)</label><input type="number" name="cout" min="0" step="0.01" value="0"></div>
+        <div class="form-group"><label>Prochain RDV</label><input type="date" name="prochainRdv"></div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea name="description" rows="2"></textarea></div>
+      <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

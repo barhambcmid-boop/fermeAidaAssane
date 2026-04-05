@@ -1,0 +1,136 @@
+{% extends "ferme/base.html" %}
+{% block title %}Gestion des utilisateurs{% endblock %}
+{% block page_title %}👤 Gestion des utilisateurs{% endblock %}
+
+{% block content %}
+{% if error %}
+<div style="background:#fde8ea;color:#c0392b;border:1px solid #f5c6cb;border-radius:.4rem;padding:.75rem 1rem;margin-bottom:1rem;">
+  ⚠️ {{ error }}
+</div>
+{% endif %}
+{% if success %}
+<div style="background:#d8f3dc;color:#2d6a4f;border:1px solid #b7e4c7;border-radius:.4rem;padding:.75rem 1rem;margin-bottom:1rem;">
+  ✅ {{ success }}
+</div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:1fr 380px;gap:1.5rem;align-items:start;">
+
+  <!-- Liste des utilisateurs -->
+  <div>
+    <div class="section-header">
+      <h2>Utilisateurs ({{ users|length }})</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td><strong>{{ u.nom }}</strong></td>
+            <td><small>{{ u.email }}</small></td>
+            <td>
+              {% if u.role == "SUPER_ADMIN" %}<span class="badge badge-rouge">Super Admin</span>
+              {% elif u.role == "ADMIN" %}<span class="badge badge-or">Admin</span>
+              {% elif u.role == "OPERATEUR_POULES" %}<span class="badge badge-vert">Poules</span>
+              {% elif u.role == "OPERATEUR_BOVINS" %}<span class="badge" style="background:#dbeafe;color:#1e40af;">Bovins</span>
+              {% else %}<span class="badge badge-gris">Lecteur</span>{% endif %}
+            </td>
+            <td>
+              {% if u.actif %}<span class="badge badge-vert">Actif</span>
+              {% else %}<span class="badge badge-rouge">Inactif</span>{% endif %}
+            </td>
+            <td style="display:flex;gap:.4rem;flex-wrap:wrap;">
+              <!-- Changer rôle -->
+              <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="role">
+                <input type="hidden" name="userId" value="{{ u.id }}">
+                <input type="hidden" name="uid" value="{{ u.uid }}">
+                <select name="role" onchange="this.form.submit()" style="padding:.25rem .5rem;font-size:.78rem;border:1px solid #dee2e6;border-radius:.3rem;">
+                  {% for r in roles %}
+                  <option value="{{ r }}" {% if r == u.role %}selected{% endif %}>{{ r }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              <!-- Activer/Désactiver -->
+              <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle">
+                <input type="hidden" name="userId" value="{{ u.id }}">
+                <input type="hidden" name="uid" value="{{ u.uid }}">
+                <input type="hidden" name="actif" value="{% if u.actif %}false{% else %}true{% endif %}">
+                <button type="submit" class="btn btn-sm {% if u.actif %}btn-danger{% else %}btn-primary{% endif %}">
+                  {% if u.actif %}🔒 Désactiver{% else %}✅ Activer{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;color:#6c757d;padding:2rem;">Aucun utilisateur enregistré.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Formulaire création -->
+  <div class="form-card">
+    <h3 style="margin-bottom:1.25rem;color:var(--vert);">＋ Créer un utilisateur</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <div class="form-group">
+        <label>Nom complet *</label>
+        <input type="text" name="nom" required placeholder="Ex: Mamadou Diallo">
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" name="email" required placeholder="m.diallo@ferme.sn">
+      </div>
+      <div class="form-group">
+        <label>Rôle *</label>
+        <select name="role" required>
+          {% for r in roles %}
+          <option value="{{ r }}">
+            {% if r == "SUPER_ADMIN" %}👑 Super Admin
+            {% elif r == "ADMIN" %}🛡️ Admin
+            {% elif r == "OPERATEUR_POULES" %}🐔 Opérateur Poules
+            {% elif r == "OPERATEUR_BOVINS" %}🐄 Opérateur Bovins
+            {% else %}👁️ Lecteur{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="background:var(--vert-bg);border:1px solid #b7e4c7;border-radius:.4rem;padding:.75rem;margin-bottom:1rem;font-size:.8rem;color:var(--vert);">
+        ℹ️ Un mot de passe temporaire sera généré. Un lien de réinitialisation vous sera affiché.
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">💾 Créer l'utilisateur</button>
+    </form>
+  </div>
+
+</div>
+
+<div style="margin-top:1.5rem;">
+  <h3 style="margin-bottom:.75rem;font-size:.95rem;">📋 Description des rôles</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem;">
+    <div style="background:#fff;border:1px solid var(--bord);border-radius:.4rem;padding:.75rem;">
+      <strong>👑 Super Admin</strong><br><small style="color:#6c757d;">Accès total + gestion des utilisateurs</small>
+    </div>
+    <div style="background:#fff;border:1px solid var(--bord);border-radius:.4rem;padding:.75rem;">
+      <strong>🛡️ Admin</strong><br><small style="color:#6c757d;">Accès total à toutes les données</small>
+    </div>
+    <div style="background:#fff;border:1px solid var(--bord);border-radius:.4rem;padding:.75rem;">
+      <strong>🐔 Opérateur Poules</strong><br><small style="color:#6c757d;">Module poules uniquement</small>
+    </div>
+    <div style="background:#fff;border:1px solid var(--bord);border-radius:.4rem;padding:.75rem;">
+      <strong>🐄 Opérateur Bovins</strong><br><small style="color:#6c757d;">Module bovins uniquement</small>
+    </div>
+    <div style="background:#fff;border:1px solid var(--bord);border-radius:.4rem;padding:.75rem;">
+      <strong>👁️ Lecteur</strong><br><small style="color:#6c757d;">Lecture seule, aucune modification</small>
+    </div>
+  </div>
+</div>
+{% endblock %}
