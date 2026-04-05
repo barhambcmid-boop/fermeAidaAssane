@@ -1,0 +1,11 @@
+{
+  "name": "firebase",
+  "version": "0.0.1",
+  "mcpServers": {
+    "firebase": {
+      "command": "npx",
+      "args": ["-y", "firebase-tools", "mcp", "--dir", "c:\Users\presta_ibadji\Documents\projet perso\fermeAidaAssane"]
+    }
+  },
+  "contextFileName": "FIREBASE.md"
+}

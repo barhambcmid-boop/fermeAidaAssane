@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(netstat -ano)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8000/)",
+      "Bash(xargs cat:*)",
+      "Bash(npx -y firebase-tools@latest --version)",
+      "Bash(npx -y firebase-tools@latest projects:list)",
+      "Bash(npm --version)",
+      "Read(//c/Users/presta_ibadji/AppData/Local/**)",
+      "Read(//c/Users/presta_ibadji/AppData/Roaming/npm/**)",
+      "Bash(/c/Users/presta_ibadji/AppData/Roaming/npm/firebase --version)",
+      "Bash(cmd.exe /c \"firebase --version\")",
+      "Bash(export PATH=\"$PATH:/c/Users/presta_ibadji/AppData/Roaming/npm\")",
+      "Bash(firebase --version)",
+      "Bash(export PATH=\"$PATH:/c/Program Files/nodejs:/c/Users/presta_ibadji/AppData/Roaming/npm\")",
+      "Bash(firebase projects:list)",
+      "Bash(\"/c/Users/presta_ibadji/Documents/projet perso/fermeAidaAssane/Scripts/python.exe\" --version)",
+      "Bash(\"/c/Users/presta_ibadji/Documents/projet perso/fermeAidaAssane/Scripts/pip.exe\" show django)"
+    ]
+  }
+}
