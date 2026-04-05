@@ -20,6 +20,7 @@ backend/*.exe
 backend/ferme-api
 
 # Firebase — clés privées (NE JAMAIS COMMITTER)
+**/*firebase-adminsdk*.json
 backend/ferme-assane-aida-firebase-adminsdk-*.json
 *.json.key
 
